@@ -50,4 +50,4 @@ class Order(models.Model):
     status = models.CharField(max_length=100, null=True, choices=STATUS)
 
     def __str__(self):
-        return f"{self.customer.first_name} - {self.product.name}"
+        return f"{self.product.name}"
