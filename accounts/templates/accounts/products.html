@@ -5,23 +5,23 @@
 <div class="row">
     <div class="col-md">
         <div class="card card-body">
-            <h5 class="mb-3">Products</h5> <div class="table-responsive"> <table class="table table-sm table-hover">
-                    <thead class="thead-light"> <tr>
-                            <th>Product</th>
-                            <th>Category</th>
-                            <th>Price</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Example Product</td>
-                            <td>Gadgets</td>
-                            <td>$100</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
+            <h5>Products</h5>
+        </div>
+        <div class="card card-body">
+            <table class="table table-sm table-hover">
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                </tr>
+              {% for product in products %}
+                  <tr>
+                      <td>{{product.name}}</td>
+                      <td>{{product.category}}</td>
+                      <td>{{product.price}}</td>
+                  </tr>
+              {% endfor %}
+            </table>
         </div>
     </div>
 </div>
