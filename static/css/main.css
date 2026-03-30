@@ -1,0 +1,30 @@
+.navbar-logo {
+    height: 35px;
+    width: auto;
+    display: block;
+}
+
+body {
+        background-color: #ebeff5;
+    }
+
+
+    .card-total {
+        background-color: #4cb4c7;
+        color: #fff;
+    }
+
+    .card-delivered {
+        background-color: #28a745; /* зелений  */
+        color: #fff;
+    }
+
+    .card-pending {
+        background-color: #17a2b8; /* бірюзовий */
+        color: #fff;
+    }
+
+    /* Відступи для футера */
+    #footer-hr {
+        margin-top: 50px;
+    }

@@ -1,5 +1,28 @@
 {% extends 'accounts/main.html' %}
-{% block content %}
-  <h1>Products</h1>
-{% endblock %}
 
+{% block content %}
+<br>
+<div class="row">
+    <div class="col-md">
+        <div class="card card-body">
+            <h5 class="mb-3">Products</h5> <div class="table-responsive"> <table class="table table-sm table-hover">
+                    <thead class="thead-light"> <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Example Product</td>
+                            <td>Gadgets</td>
+                            <td>$100</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
