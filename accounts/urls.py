@@ -2,7 +2,13 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # Auth
+    path("register/", views.register_page, name="register"),
+    path("login/", views.login_page, name="login"),
+    path("logout/", views.logout_user, name="logout"),
+    # Basic
     path("", views.home, name="home"),
+    path("user/", views.user_page, name="user"),
     path("products/", views.products, name="products"),
     path("customer/<str:pk>", views.customer, name="customer"),
     # Order
