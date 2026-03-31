@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect
-
+from django.forms import inlineformset_factory
 from accounts.models import Product, Order, Customer
 from .forms import OrderForm
+from .filters import OrderFilter
 
 
 def home(request):
@@ -34,22 +35,27 @@ def customer(request, pk):
     customer = Customer.objects.get(id=pk)
     orders = customer.order_set.all()
     orders_count = orders.count()
+    customer_filter = OrderFilter(request.GET, queryset=orders)
+    orders = customer_filter.qs
     context = {
         "customer": customer,
         "orders": orders,
-        "orders_count": orders_count
+        "orders_count": orders_count,
+        "customer_filter": customer_filter,
     }
 
     return render(request, "accounts/customer.html", context)
 
-def create_order(request):
-    form = OrderForm()
+def create_order(request, pk):
+    OrderFormSet = inlineformset_factory(Customer, Order, fields=('product', 'status'), extra=10)
+    customer = Customer.objects.get(id=pk)
+    formset = OrderFormSet(queryset=Order.objects.none(), instance=customer)
     if request.method == "POST":
-        form = OrderForm(request.POST)
-        if form.is_valid():
-            form.save()
+        formset = OrderFormSet(request.POST, instance=customer)
+        if formset.is_valid():
+            formset.save()
             return redirect("/")
-    context = {"form": form}
+    context = {"formset": formset}
     return render(request, "accounts/order_form.html", context)
 
 def update_order(request, pk):
