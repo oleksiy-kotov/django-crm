@@ -1,7 +1,10 @@
+from tokenize import group
+
+from django.contrib.auth.models import Group
 from django.shortcuts import render, redirect
 from django.forms import inlineformset_factory
 from accounts.models import Product, Order, Customer
-from .decorators import unauthenticated_user
+from .decorators import unauthenticated_user, allowed_user, admin_only
 from .forms import OrderForm, CreateUserForm
 from .filters import OrderFilter
 from django.contrib import messages
@@ -15,8 +18,10 @@ def register_page(request):
     if request.method == "POST":
         form = CreateUserForm(request.POST)
         if form.is_valid():
-            form.save()
+            user = form.save()
             username = form.cleaned_data.get("username")
+            group = Group.objects.get(name="customer")
+            user.groups.add(group)
             messages.success(request, "Account was created for " + username)
             return redirect("login")
     context = {"form": form}
@@ -46,10 +51,11 @@ def logout_user(request):
 
 def user_page(request):
     context = {}
-    return render(request, "accounts/user_page.html", context)
+    return render(request, "accounts/user.html", context)
 
 
 @login_required(login_url="login")
+@admin_only
 def home(request):
     orders = Order.objects.all()
     customers = Customer.objects.all()
@@ -72,12 +78,14 @@ def home(request):
 
 
 @login_required(login_url="login")
+@allowed_user(allowed_roles=["admin"])
 def products(request):
     products = Product.objects.all()
     return render(request, "accounts/products.html", {"products": products})
 
 
 @login_required(login_url="login")
+@allowed_user(allowed_roles=["admin"])
 def customer(request, pk):
     customer = Customer.objects.get(id=pk)
     orders = customer.order_set.all()
@@ -95,6 +103,7 @@ def customer(request, pk):
 
 
 @login_required(login_url="login")
+@allowed_user(allowed_roles=["admin"])
 def create_order(request, pk):
     OrderFormSet = inlineformset_factory(
         Customer, Order, fields=("product", "status"), extra=10
@@ -111,6 +120,7 @@ def create_order(request, pk):
 
 
 @login_required(login_url="login")
+@allowed_user(allowed_roles=["admin"])
 def update_order(request, pk):
     order = Order.objects.get(id=pk)
     form = OrderForm(instance=order)
@@ -124,6 +134,7 @@ def update_order(request, pk):
 
 
 @login_required(login_url="login")
+@allowed_user(allowed_roles=["admin"])
 def delete_order(request, pk):
     order = Order.objects.get(id=pk)
     if request.method == "POST":
