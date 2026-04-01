@@ -1,5 +1,3 @@
-from tokenize import group
-
 from django.contrib.auth.models import Group
 from django.shortcuts import render, redirect
 from django.forms import inlineformset_factory
@@ -15,15 +13,24 @@ from django.contrib.auth.decorators import login_required
 @unauthenticated_user
 def register_page(request):
     form = CreateUserForm()
+
     if request.method == "POST":
         form = CreateUserForm(request.POST)
         if form.is_valid():
             user = form.save()
             username = form.cleaned_data.get("username")
-            group = Group.objects.get(name="customer")
+            email = form.cleaned_data.get("email")
+            group, created = Group.objects.get_or_create(name="customer")
             user.groups.add(group)
+            Customer.objects.create(
+                user=user,
+                first_name=user.username,
+                email=email,
+            )
+
             messages.success(request, "Account was created for " + username)
             return redirect("login")
+
     context = {"form": form}
     return render(request, "accounts/register.html", context)
 
@@ -48,9 +55,21 @@ def logout_user(request):
     logout(request)
     return redirect("login")
 
-
+@login_required(login_url="login")
+@allowed_user(allowed_roles=["customer"])
 def user_page(request):
-    context = {}
+    orders = request.user.customer.order_set.all()
+
+    total_orders = orders.count()
+    delivered = orders.filter(status="Delivered").count()
+    pending = orders.filter(status="Pending").count()
+
+    context = {
+        "orders": orders,
+        "total_orders": total_orders,
+        "delivered": delivered,
+        "pending": pending,
+    }
     return render(request, "accounts/user.html", context)
 
 

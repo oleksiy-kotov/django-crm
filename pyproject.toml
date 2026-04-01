@@ -8,4 +8,5 @@ dependencies = [
     "black>=26.3.1",
     "django>=6.0.3",
     "django-filter>=25.2",
+    "pillow>=12.2.0",
 ]
