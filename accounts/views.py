@@ -3,7 +3,7 @@ from django.shortcuts import render, redirect
 from django.forms import inlineformset_factory
 from accounts.models import Product, Order, Customer
 from .decorators import unauthenticated_user, allowed_user, admin_only
-from .forms import OrderForm, CreateUserForm
+from .forms import OrderForm, CreateUserForm, CustomerForm
 from .filters import OrderFilter
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -19,14 +19,6 @@ def register_page(request):
         if form.is_valid():
             user = form.save()
             username = form.cleaned_data.get("username")
-            email = form.cleaned_data.get("email")
-            group, created = Group.objects.get_or_create(name="customer")
-            user.groups.add(group)
-            Customer.objects.create(
-                user=user,
-                first_name=user.username,
-                email=email,
-            )
 
             messages.success(request, "Account was created for " + username)
             return redirect("login")
@@ -72,6 +64,18 @@ def user_page(request):
     }
     return render(request, "accounts/user.html", context)
 
+@login_required(login_url="login")
+@allowed_user(allowed_roles=["customer"])
+def account_settings(request):
+    customer = request.user.customer
+    form = CustomerForm(instance=customer)
+    if request.method == "POST":
+        form = CustomerForm(request.POST, request.FILES, instance=customer)
+        if form.is_valid():
+            form.save()
+
+    context = {"form": form}
+    return render(request, "accounts/account_settings.html", context)
 
 @login_required(login_url="login")
 @admin_only
