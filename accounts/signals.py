@@ -11,5 +11,4 @@ def create_customer_profile(sender, instance, created, **kwargs):
             first_name=instance.username,
             email=instance.email,
         )
-        print("Profile created")
 post_save.connect(create_customer_profile, sender=User)
